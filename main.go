@@ -1,4 +1,4 @@
-// Step 1: the smallest possible Go web server.
+// Step 2: serve a real HTML page using a template.
 //
 // Run it with:   go run .
 // Then open:     http://localhost:8080
@@ -8,43 +8,76 @@
 // run (not a library). Go looks for a function called main() in it to start.
 package main
 
-// "import" pulls in other packages we want to use. Both of these come with Go
+// "import" pulls in other packages we want to use. All of these come with Go
 // itself (the "standard library"), so there is nothing to download.
 import (
-	"fmt"      // formatting and printing text (like printf in other languages)
-	"log"      // printing messages with a timestamp, and stopping on errors
-	"net/http" // everything needed to run a web server
+	"html/template" // NEW: fills in HTML files with data, safely
+	"log"           // printing messages with a timestamp, and stopping on errors
+	"net/http"      // everything needed to run a web server
+	"time"          // NEW: dates and times (we show the current time)
 )
 
-// helloHandler is a "handler": a function that answers one web request.
+// page is the data we hand to the template. A "struct" is a group of named
+// fields, like a small record. Each field name starts with a capital letter,
+// which in Go means "exported" (visible from outside this package). The
+// template package can only read exported fields, so this matters!
+type page struct {
+	Title string // shown in the browser tab and as the heading
+	Path  string // the path the browser asked for, e.g. "/"
+	Now   string // the current time, already formatted as text
+}
+
+// tmpl holds our parsed template. We read and parse the file ONCE, when the
+// program starts, instead of on every request.
 //
-// Go calls it for us every time a browser asks for a page. It always gets
-// the same two arguments:
+// template.ParseFiles reads templates/index.html and checks its syntax.
+// It returns two things: the template and an error. template.Must is a
+// small helper that says "if there was an error, stop the program right
+// now". That's what we want at startup: a broken template should fail
+// loudly, not when the first visitor arrives.
+var tmpl = template.Must(template.ParseFiles("templates/index.html"))
+
+// indexHandler answers every request (see main below) with our HTML page.
+// It has the same shape as helloHandler in step 1:
 //   - w (http.ResponseWriter) is where we write our answer back to the browser.
-//   - r (*http.Request) describes what the browser asked for (URL, method, ...).
-//     The * means it's a pointer: we get a reference to the request, not a copy.
-func helloHandler(w http.ResponseWriter, r *http.Request) {
-	// Fprintf = "format and print to" something. Here that something is w,
-	// so the text goes back to the browser as the body of the response.
-	// %s is replaced by r.URL.Path, the path that was requested (e.g. "/").
-	fmt.Fprintf(w, "Hello from Go! You asked for: %s\n", r.URL.Path)
+//   - r (*http.Request) describes what the browser asked for.
+func indexHandler(w http.ResponseWriter, r *http.Request) {
+	// Build the data for this request: a page value with its fields
+	// filled in by name.
+	data := page{
+		Title: "Hello from Go templates",
+		Path:  r.URL.Path,
+		// time.Now() is the current time. Format turns it into text.
+		// Go's format strings use a fixed example date (Mon Jan 2 15:04:05
+		// 2006) to describe the layout you want. Odd, but easy once you know.
+		Now: time.Now().Format("Mon Jan 2 15:04:05 2006"),
+	}
+
+	// Execute runs the template: it writes the HTML to w, swapping every
+	// {{.Title}}, {{.Path}} and {{.Now}} for the matching field of data.
+	//
+	// html/template also "escapes" the data: if Path contained something
+	// like <script>, it would be shown as text instead of run as code.
+	// That protection is why we use html/template and not text/template.
+	err := tmpl.Execute(w, data)
+	if err != nil {
+		// Go has no exceptions; functions return an error instead, and we
+		// check it with "if err != nil". Here we just log it on the server.
+		log.Printf("template error: %v", err)
+	}
 }
 
 // main is where the program starts running.
 func main() {
-	// Register our handler: "when a request comes in for / (or anything below
-	// it, since nothing more specific is registered), call helloHandler".
-	http.HandleFunc("/", helloHandler)
+	// "/" matches every path that nothing more specific matches, so every
+	// page you visit goes to indexHandler.
+	http.HandleFunc("/", indexHandler)
 
-	// := declares a new variable and sets it in one go. Go figures out the
-	// type (a string) by itself.
-	addr := ":8080" // ":8080" means port 8080 on every network address of this computer
+	addr := ":8080" // port 8080 on every network address of this computer
 
 	log.Printf("Listening on http://localhost%s", addr)
 
-	// ListenAndServe starts the server and then waits for requests forever.
-	// It only returns if something goes wrong (for example, the port is
-	// already in use). Go functions report problems by returning an error,
-	// and log.Fatal prints that error and exits the program.
+	// ListenAndServe starts the server and waits for requests forever.
+	// It only returns if something goes wrong (e.g. the port is in use).
 	log.Fatal(http.ListenAndServe(addr, nil))
 }

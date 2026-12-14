@@ -6,8 +6,8 @@ in one sitting.
 
 | Step | What it adds |
 | ---- | ------------ |
-| **1** | **Hello-world web server (plain text)** ← you are here |
-| 2 | HTML pages with `html/template` |
+| 1 | Hello-world web server (plain text) |
+| **2** | **HTML pages with `html/template`** ← you are here |
 | 3 | Static files, and loading htmx |
 | 4 | First htmx swap |
 | 5 | Forms with htmx |
@@ -24,6 +24,66 @@ go run .
 
 Then open <http://localhost:8080> in your browser. Press `Ctrl+C` in the
 terminal to stop the server.
+
+Run it from the top folder of the project (the one with `main.go` in it),
+because the program looks for `templates/index.html` relative to where you
+start it.
+
+## Step 2: an HTML page with `html/template`
+
+**What's new:** the server now sends a real HTML page instead of plain text.
+
+- `templates/index.html` (new) is an ordinary HTML file with a few
+  placeholders in it, like `{{.Title}}`.
+- `main.go` (changed) reads that file once at startup, and for every request
+  fills in the placeholders with data: a title, the path you asked for, and
+  the current time.
+
+Reload the page and watch the time change. Try a path like
+`/hello<b>there` and notice the `<b>` shows up as text: the template package
+"escaped" it so it can't be treated as HTML.
+
+### Key Go ideas in this step
+
+- **Templates**: a template is text (here, HTML) with *actions* in
+  `{{ }}`. `{{.Title}}` means "the `Title` field of the data I was given".
+  The dot (`.`) is that data.
+- **Structs**: `type page struct { ... }` defines a small record type with
+  named fields. We fill one in per request and hand it to the template:
+
+  ```go
+  data := page{Title: "...", Path: r.URL.Path, Now: "..."}
+  ```
+- **Capital letters matter**: in Go, a name starting with a capital letter
+  is *exported* (visible to other packages). The template package can only
+  see exported fields, so they must be `Title`, not `title`.
+- **Parse once, execute many times**: `template.ParseFiles` reads and checks
+  the file. We do it once, in a package-level `var`, when the program starts.
+  `tmpl.Execute(w, data)` then fills it in and writes the HTML to the browser.
+- **`template.Must`**: wraps a call that returns `(template, error)` and
+  stops the program if the error isn't `nil`. Good for startup: a typo in the
+  template fails right away, not when someone visits.
+- **Checking errors**: `if err != nil { ... }` is how Go code handles
+  something going wrong. You'll write it a lot.
+- **`html/template`, not `text/template`**: both work the same way, but the
+  `html` one escapes data so that user input can't inject HTML or scripts.
+  Always use it for web pages.
+- **Template comments**: write comments in templates as `{{/* ... */}}`.
+  (An HTML `<!-- -->` comment would *not* stop `{{ }}` actions inside it
+  from running.)
+- **Formatting times**: Go describes a date layout with an example date,
+  always `Mon Jan 2 15:04:05 2006`. So `time.Now().Format("15:04")` gives
+  just hours and minutes.
+
+### Try this
+
+1. Change `Title` in `main.go`, stop the server (`Ctrl+C`) and run
+   `go run .` again.
+2. Add a new field to the `page` struct (for example `Name string`), set it
+   in `indexHandler`, and show it in `templates/index.html` with `{{.Name}}`.
+3. Misspell a placeholder in the template, like `{{.Titel}}`, and reload.
+   Look at the terminal: the error tells you exactly what went wrong.
+4. Change the time format to show only the date, like `2006-01-02`.
 
 ## Step 1: a hello-world web server
 
