@@ -2,18 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  {{/* This is a template comment: Go removes it, so the browser never
-       sees it. {{.Title}} below is a template "action": when Go runs the
-       template, it is replaced by the Title field of the data that
-       main.go passes in. */}}
   <title>{{.Title}}</title>
 </head>
 <body>
   <h1>{{.Title}}</h1>
-
   <p>This page was built by Go's <code>html/template</code> package.</p>
-
-  {{/* Each action below is filled in with a field from main.go. */}}
   <p>You asked for: <code>{{.Path}}</code></p>
   <p>The server's clock says: {{.Now}}</p>
 </body>
