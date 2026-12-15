@@ -7,13 +7,13 @@ import (
 )
 
 func helloHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintf(w, "David says hello from Go! You asked for: %s\n", r.URL.Path)
+	fmt.Fprintf(w, "David says hello from Go again! You asked for: %s\n", r.URL.Path)
 }
 
 func main() {
 	http.HandleFunc("/", helloHandler)
 
-	addr := ":8080"
+	addr := "localhost:8080"
 	log.Printf("Listening on http://localhost%s", addr)
 	log.Fatal(http.ListenAndServe(addr, nil))
 }
