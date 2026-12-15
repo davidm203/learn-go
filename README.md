@@ -29,6 +29,10 @@ Run it from the top folder of the project (the one with `main.go` in it),
 because the program looks for `templates/index.html` relative to where you
 start it.
 
+The server only accepts connections from your own computer
+(`localhost:8080`), so Windows won't ask about the firewall each time you
+run it.
+
 ## Step 2: an HTML page with `html/template`
 
 **What's new:** the server now sends a real HTML page instead of plain text.

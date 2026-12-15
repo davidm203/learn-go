@@ -73,9 +73,14 @@ func main() {
 	// page you visit goes to indexHandler.
 	http.HandleFunc("/", indexHandler)
 
-	addr := ":8080" // port 8080 on every network address of this computer
+	// "localhost:8080" means port 8080, but only for connections from this
+	// same computer. Because nothing outside can connect, Windows doesn't
+	// pop up its firewall question every time we run the program. (In
+	// step 1 we used ":8080", which means "every network address". We'll go
+	// back to that when we deploy, so other computers can reach the site.)
+	addr := "localhost:8080"
 
-	log.Printf("Listening on http://localhost%s", addr)
+	log.Printf("Listening on http://%s", addr)
 
 	// ListenAndServe starts the server and waits for requests forever.
 	// It only returns if something goes wrong (e.g. the port is in use).
