@@ -26,6 +26,8 @@ func indexHandler(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		log.Printf("template error: %v", err)
 	}
+func helloHandler(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintf(w, "David says hello from Go again! You asked for: %s\n", r.URL.Path)
 }
 
 func main() {
@@ -33,5 +35,6 @@ func main() {
 
 	addr := "localhost:8080"
 	log.Printf("Listening on http://%s", addr)
+	log.Printf("Listening on http://localhost%s", addr)
 	log.Fatal(http.ListenAndServe(addr, nil))
 }
