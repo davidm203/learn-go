@@ -7,8 +7,8 @@ in one sitting.
 | Step | What it adds |
 | ---- | ------------ |
 | 1 | Hello-world web server (plain text) |
-| **2** | **HTML pages with `html/template`** ← you are here |
-| 3 | Static files, and loading htmx |
+| 2 | HTML pages with `html/template` |
+| **3** | **Static files, and loading htmx** ← you are here |
 | 4 | First htmx swap |
 | 5 | Forms with htmx |
 | 6 | Saving data in SQLite |
@@ -32,6 +32,33 @@ start it.
 The server only accepts connections from your own computer
 (`localhost:8080`), so Windows won't ask about the firewall each time you
 run it.
+
+## Step 3: static files and htmx
+
+**What's new:** the server now also hands out files from the `static/` folder
+exactly as they are, so the page can load CSS and JavaScript.
+
+- `static/style.css` (new) makes the page look a bit nicer.
+- `static/htmx.min.js` (new) is htmx 2.0.11, downloaded once and kept in the
+  repo, so the site works without reaching any other website.
+- `main.go` (changed) has one new line: any URL starting with `/static/` is
+  answered by `http.FileServer` from the `static/` folder.
+- `templates/index.html` (changed) loads both files in its `<head>`.
+
+htmx is loaded but doesn't do anything yet. That's step 4.
+
+### Try this
+
+1. Open <http://localhost:8080/static/style.css> and
+   <http://localhost:8080/static/htmx.min.js> directly. The server sends the
+   files as they are.
+2. Change the `h1` color in `static/style.css` and reload the page. No
+   restart needed: the file is read fresh on every request (unlike the
+   template, which is read once when the program starts).
+3. Open the browser's developer tools (`F12`), go to the Console tab and type
+   `htmx.version`. If it prints `"2.0.11"`, htmx is loaded.
+4. Visit `/static/` on its own and see what the file server shows you. Then
+   try `/static/nothing-here.js` to see a 404.
 
 ## Step 2: an HTML page with `html/template`
 
