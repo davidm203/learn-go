@@ -8,8 +8,8 @@ in one sitting.
 | ---- | ------------ |
 | 1 | Hello-world web server (plain text) |
 | 2 | HTML pages with `html/template` |
-| **3** | **Static files, and loading htmx** ← you are here |
-| 4 | First htmx swap |
+| 3 | Static files, and loading htmx |
+| **4** | **First htmx swap** ← you are here |
 | 5 | Forms with htmx |
 | 6 | Saving data in SQLite |
 | 7 | Polish and deploy |
@@ -32,6 +32,33 @@ start it.
 The server only accepts connections from your own computer
 (`localhost:8080`), so Windows won't ask about the firewall each time you
 run it.
+
+## Step 4: the first htmx swap
+
+**What's new:** a button that asks the server for a small piece of HTML and
+puts it into the page, without reloading the whole page.
+
+- `templates/index.html` (changed) has a button with two htmx attributes:
+  `hx-get="/time"` (which URL to ask) and `hx-target="#time"` (where to put
+  the answer).
+- `main.go` (changed) has a new handler, `timeHandler`, on `/time`. It sends
+  back just one `<p>` with the current time, not a full page.
+- `static/style.css` (changed) styles the button and the box.
+
+No JavaScript was written: htmx reads the attributes and does the request
+and the swap for you.
+
+### Try this
+
+1. Open <http://localhost:8080/time> directly. That small piece of HTML is
+   all the server sends when you click the button.
+2. Press `F12`, open the Network tab and click the button. You'll see a
+   request to `/time` each time, while the page itself stays put.
+3. Add `hx-swap="beforeend"` to the button and click a few times. Now each
+   answer is added below the last one instead of replacing it.
+4. Change the format in `timeHandler` to `"15:04:05.000"` to show
+   milliseconds. Remember to stop the server (`Ctrl+C`) and run `go run .`
+   again, because Go code changes need a restart.
 
 ## Step 3: static files and htmx
 
