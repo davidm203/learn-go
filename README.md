@@ -45,7 +45,12 @@ page lists everyone who said hello, newest first.
   `names` table if it isn't there yet, saves each name in `greetHandler`, and
   reads them all back in `indexHandler`.
 - `templates/index.html` (changed) shows the list with `{{range .Names}}`.
-  The `{{else}}` part is used when the list is empty.
+  The `{{else}}` part is used when the list is empty. The list is wrapped in
+  `{{block "names" .Names}}`, which gives that piece of the page a name.
+- The list updates without a reload: after saving, `greetHandler` also sends
+  the `"names"` block with `tmpl.ExecuteTemplate`. Its `hx-swap-oob="true"`
+  ("out of band") tells htmx to swap it in over the list with the same `id`,
+  even though the form's target is the greeting box.
 - `.gitignore` (new) tells git to ignore `*.db` files, so your saved names
   stay on your computer and don't end up on GitHub.
 
@@ -69,11 +74,7 @@ in pure Go, so it works on Windows without installing a C compiler.
 2. Change `ORDER BY id DESC` to `ORDER BY name` in `loadNames` to sort the
    list alphabetically.
 3. Add `LIMIT 5` to the end of that query to show only the latest five.
-4. Make the list update without a reload: in `greetHandler`, after the
-   greeting, also send `<li hx-swap-oob="afterbegin:#names">` with the new
-   name in it. htmx puts it at the top of the `<ul id="names">`. (Look up
-   "hx-swap-oob" on htmx.org.)
-5. Show when each name was saved. Select `created_at` too, scan it into a
+4. Show when each name was saved. Select `created_at` too, scan it into a
    second variable, and change `Names` to a slice of a small struct with
    `Name` and `When` fields.
 
