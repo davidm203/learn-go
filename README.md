@@ -9,8 +9,8 @@ in one sitting.
 | 1 | Hello-world web server (plain text) |
 | 2 | HTML pages with `html/template` |
 | 3 | Static files, and loading htmx |
-| **4** | **First htmx swap** ← you are here |
-| 5 | Forms with htmx |
+| 4 | First htmx swap |
+| **5** | **Forms with htmx** ← you are here |
 | 6 | Saving data in SQLite |
 | 7 | Polish and deploy |
 
@@ -32,6 +32,32 @@ start it.
 The server only accepts connections from your own computer
 (`localhost:8080`), so Windows won't ask about the firewall each time you
 run it.
+
+## Step 5: forms with htmx
+
+**What's new:** a form where you type your name. htmx sends it to the server
+and puts the server's reply under the form, without reloading the page.
+
+- `templates/index.html` (changed) has a `<form>` with `hx-post="/greet"` and
+  `hx-target="#greeting"`.
+- `main.go` (changed) has `greetHandler`, which reads the name with
+  `r.FormValue("name")`. It is registered as `"POST /greet"`, so it only
+  answers POST requests.
+- `static/style.css` (changed) styles the input box and the error message.
+
+### Try this
+
+1. Press Send with the box empty, or with only spaces. You get the error
+   message instead of a greeting.
+2. Type `<b>Bob</b>` as your name. It shows up as text, not bold, because
+   `template.HTMLEscapeString` makes it safe. Remove that call in
+   `greetHandler`, restart, and try again to see the difference.
+3. Press `F12`, open the Network tab and send the form. Click the `greet`
+   request and look at the Payload tab: that's the form data htmx sent.
+4. Add a second input with `name="city"` to the form, read it in
+   `greetHandler` with `r.FormValue("city")`, and put it in the reply.
+5. Add `hx-on::after-request="this.reset()"` to the `<form>` so the box is
+   emptied after each send.
 
 ## Step 4: the first htmx swap
 

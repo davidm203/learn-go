@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -34,9 +35,20 @@ func timeHandler(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, "<p>The server says it is now <strong>%s</strong>.</p>", now)
 }
 
+func greetHandler(w http.ResponseWriter, r *http.Request) {
+	name := strings.TrimSpace(r.FormValue("name"))
+	if name == "" {
+		fmt.Fprint(w, `<p class="error">Please type your name first.</p>`)
+		return
+	}
+
+	fmt.Fprintf(w, "<p>Nice to meet you, <strong>%s</strong>!</p>", template.HTMLEscapeString(name))
+}
+
 func main() {
 	http.HandleFunc("/", indexHandler)
 	http.HandleFunc("/time", timeHandler)
+	http.HandleFunc("POST /greet", greetHandler)
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	addr := "localhost:8080"

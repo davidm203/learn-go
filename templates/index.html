@@ -16,5 +16,15 @@
   <div id="time">
     <p>Click the button. Only this box will change, not the whole page.</p>
   </div>
+
+  <h2>Say hello</h2>
+  <form hx-post="/greet" hx-target="#greeting">
+    <label for="name">Your name</label>
+    <input id="name" name="name" type="text" autocomplete="off">
+    <button type="submit">Send</button>
+  </form>
+  <div id="greeting">
+    <p>Type your name and press Send.</p>
+  </div>
 </body>
 </html>
