@@ -28,12 +28,14 @@
   </div>
 
   <h2>Everyone who said hello</h2>
-  <ul id="names">
-    {{range .Names}}
+  {{block "names" .Names}}
+  <ul id="names" hx-swap-oob="true">
+    {{range .}}
     <li>{{.}}</li>
     {{else}}
     <li>Nobody yet. Be the first!</li>
     {{end}}
   </ul>
+  {{end}}
 </body>
 </html>

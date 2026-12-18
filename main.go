@@ -102,7 +102,17 @@ func greetHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fmt.Fprintf(w, "<p>Nice to meet you, <strong>%s</strong>! I saved your name. Reload the page to see it in the list.</p>", template.HTMLEscapeString(name))
+	fmt.Fprintf(w, "<p>Nice to meet you, <strong>%s</strong>! I saved your name.</p>", template.HTMLEscapeString(name))
+
+	names, err := loadNames()
+	if err != nil {
+		log.Printf("database error: %v", err)
+		return
+	}
+	err = tmpl.ExecuteTemplate(w, "names", names)
+	if err != nil {
+		log.Printf("template error: %v", err)
+	}
 }
 
 func main() {
