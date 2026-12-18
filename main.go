@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"html/template"
 	"log"
 	"net/http"
@@ -28,8 +29,14 @@ func indexHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func timeHandler(w http.ResponseWriter, r *http.Request) {
+	now := time.Now().Format("15:04:05")
+	fmt.Fprintf(w, "<p>The server says it is now <strong>%s</strong>.</p>", now)
+}
+
 func main() {
 	http.HandleFunc("/", indexHandler)
+	http.HandleFunc("/time", timeHandler)
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
 	addr := "localhost:8080"

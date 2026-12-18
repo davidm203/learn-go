@@ -11,5 +11,10 @@
   <p>This page was built by Go's <code>html/template</code> package.</p>
   <p>You asked for: <code>{{.Path}}</code></p>
   <p>The server's clock says: {{.Now}}</p>
+
+  <button hx-get="/time" hx-target="#time">Ask the server for the time</button>
+  <div id="time">
+    <p>Click the button. Only this box will change, not the whole page.</p>
+  </div>
 </body>
 </html>
