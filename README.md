@@ -10,13 +10,15 @@ in one sitting.
 | 2 | HTML pages with `html/template` |
 | 3 | Static files, and loading htmx |
 | 4 | First htmx swap |
-| **5** | **Forms with htmx** ← you are here |
-| 6 | Saving data in SQLite |
+| 5 | Forms with htmx |
+| **6** | **Saving data in SQLite** ← you are here |
 | 7 | Polish and deploy |
 
 ## Running it
 
-You need Go 1.22 or newer (`go version` to check).
+You need Go installed (`go version` to check). If your Go is older than the
+version in `go.mod`, `go run .` downloads the newer one for you the first
+time.
 
 ```sh
 go run .
@@ -32,6 +34,48 @@ start it.
 The server only accepts connections from your own computer
 (`localhost:8080`), so Windows won't ask about the firewall each time you
 run it.
+
+## Step 6: saving data in SQLite
+
+**What's new:** the names people send are saved in a small database file,
+`learn-go.db`, so they are still there after you restart the server. The
+page lists everyone who said hello, newest first.
+
+- `main.go` (changed) opens the database when the program starts, creates a
+  `names` table if it isn't there yet, saves each name in `greetHandler`, and
+  reads them all back in `indexHandler`.
+- `templates/index.html` (changed) shows the list with `{{range .Names}}`.
+  The `{{else}}` part is used when the list is empty.
+- `.gitignore` (new) tells git to ignore `*.db` files, so your saved names
+  stay on your computer and don't end up on GitHub.
+
+**Our first outside library.** Go's standard library knows how to *talk* to
+databases (`database/sql`) but doesn't include SQLite itself, so we use
+[`modernc.org/sqlite`](https://pkg.go.dev/modernc.org/sqlite). It's written
+in pure Go, so it works on Windows without installing a C compiler.
+
+- `go.mod` now lists it under `require`, plus the libraries *it* uses.
+- `go.sum` (new) holds a checksum for each of those libraries. Go checks
+  every download against it, so you get exactly the same code every time.
+  You never edit it by hand; commit it along with `go.mod`.
+- The first `go run .` downloads everything automatically (it takes a
+  moment). After that it's cached and starts as fast as before.
+
+### Try this
+
+1. Send a few names, stop the server (`Ctrl+C`), run `go run .` again and
+   reload. The names are still there. Delete `learn-go.db` and restart to
+   start over with an empty list.
+2. Change `ORDER BY id DESC` to `ORDER BY name` in `loadNames` to sort the
+   list alphabetically.
+3. Add `LIMIT 5` to the end of that query to show only the latest five.
+4. Make the list update without a reload: in `greetHandler`, after the
+   greeting, also send `<li hx-swap-oob="afterbegin:#names">` with the new
+   name in it. htmx puts it at the top of the `<ul id="names">`. (Look up
+   "hx-swap-oob" on htmx.org.)
+5. Show when each name was saved. Select `created_at` too, scan it into a
+   second variable, and change `Names` to a slice of a small struct with
+   `Name` and `When` fields.
 
 ## Step 5: forms with htmx
 

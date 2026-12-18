@@ -1,30 +1,83 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
 	"strings"
 	"time"
+
+	_ "modernc.org/sqlite"
 )
 
 type page struct {
 	Title string
 	Path  string
 	Now   string
+	Names []string
 }
 
 var tmpl = template.Must(template.ParseFiles("templates/index.html"))
 
+var db *sql.DB
+
+func openDB() {
+	var err error
+	db, err = sql.Open("sqlite", "learn-go.db")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	_, err = db.Exec(`CREATE TABLE IF NOT EXISTS names (
+		id INTEGER PRIMARY KEY,
+		name TEXT NOT NULL,
+		created_at TEXT NOT NULL
+	)`)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func saveName(name string) error {
+	_, err := db.Exec("INSERT INTO names (name, created_at) VALUES (?, ?)", name, time.Now().Format(time.RFC3339))
+	return err
+}
+
+func loadNames() ([]string, error) {
+	rows, err := db.Query("SELECT name FROM names ORDER BY id DESC")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var names []string
+	for rows.Next() {
+		var name string
+		err := rows.Scan(&name)
+		if err != nil {
+			return nil, err
+		}
+		names = append(names, name)
+	}
+	return names, rows.Err()
+}
+
 func indexHandler(w http.ResponseWriter, r *http.Request) {
+	names, err := loadNames()
+	if err != nil {
+		log.Printf("database error: %v", err)
+	}
+
 	data := page{
 		Title: "David says hello from Go again!",
 		Path:  r.URL.Path,
 		Now:   time.Now().Format("Mon Jan 2 15:04:05 2006"),
+		Names: names,
 	}
 
-	err := tmpl.Execute(w, data)
+	err = tmpl.Execute(w, data)
 	if err != nil {
 		log.Printf("template error: %v", err)
 	}
@@ -42,10 +95,20 @@ func greetHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fmt.Fprintf(w, "<p>Nice to meet you, <strong>%s</strong>!</p>", template.HTMLEscapeString(name))
+	err := saveName(name)
+	if err != nil {
+		log.Printf("database error: %v", err)
+		fmt.Fprint(w, `<p class="error">Sorry, I could not save your name.</p>`)
+		return
+	}
+
+	fmt.Fprintf(w, "<p>Nice to meet you, <strong>%s</strong>! I saved your name. Reload the page to see it in the list.</p>", template.HTMLEscapeString(name))
 }
 
 func main() {
+	openDB()
+	defer db.Close()
+
 	http.HandleFunc("/", indexHandler)
 	http.HandleFunc("/time", timeHandler)
 	http.HandleFunc("POST /greet", greetHandler)
