@@ -70,3 +70,44 @@ input {
 .error {
   color: #b00020;
 }
+
+.dropdown {
+  position: relative;
+  margin-left: auto;
+}
+
+.dropdown summary {
+  color: #00758f;
+  cursor: pointer;
+}
+
+.dropdown ul {
+  position: absolute;
+  right: 0;
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 1rem;
+  list-style: none;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.dropdown li {
+  padding: 0.25rem 0;
+}
+
+blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 4px solid #00758f;
+  background: white;
+}
+
+blockquote footer {
+  color: #666;
+}
+
+blockquote footer::before {
+  content: "— ";
+}

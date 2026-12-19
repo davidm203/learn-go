@@ -12,14 +12,39 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-type page struct {
-	Title string
-	Path  string
-	Now   string
-	Names []string
+type testimonial struct {
+	Name  string
+	Quote string
 }
 
-var tmpl = template.Must(template.ParseFiles("templates/index.html"))
+type page struct {
+	Title        string
+	Path         string
+	Now          string
+	Names        []string
+	Testimonials []testimonial
+}
+
+var testimonials = []testimonial{
+	{Name: "Ana", Quote: "I learned more Go here in a week than in a month of reading."},
+	{Name: "Ben", Quote: "The htmx examples finally made it click for me."},
+	{Name: "Chloe", Quote: "Small steps, clear code. Exactly what I needed."},
+}
+
+func parsePage(file string) *template.Template {
+	return template.Must(template.ParseFiles("templates/layout.html", "templates/"+file))
+}
+
+var indexTmpl = parsePage("index.html")
+var testimonialsTmpl = parsePage("testimonials.html")
+var videosTmpl = parsePage("videos.html")
+
+func render(w http.ResponseWriter, tmpl *template.Template, data page) {
+	err := tmpl.ExecuteTemplate(w, "layout", data)
+	if err != nil {
+		log.Printf("template error: %v", err)
+	}
+}
 
 var db *sql.DB
 
@@ -77,10 +102,19 @@ func indexHandler(w http.ResponseWriter, r *http.Request) {
 		Names: names,
 	}
 
-	err = tmpl.Execute(w, data)
-	if err != nil {
-		log.Printf("template error: %v", err)
+	render(w, indexTmpl, data)
+}
+
+func testimonialsHandler(w http.ResponseWriter, r *http.Request) {
+	data := page{
+		Title:        "Testimonials",
+		Testimonials: testimonials,
 	}
+	render(w, testimonialsTmpl, data)
+}
+
+func videosHandler(w http.ResponseWriter, r *http.Request) {
+	render(w, videosTmpl, page{Title: "Videos"})
 }
 
 func timeHandler(w http.ResponseWriter, r *http.Request) {
@@ -109,7 +143,7 @@ func greetHandler(w http.ResponseWriter, r *http.Request) {
 		log.Printf("database error: %v", err)
 		return
 	}
-	err = tmpl.ExecuteTemplate(w, "names", names)
+	err = indexTmpl.ExecuteTemplate(w, "names", names)
 	if err != nil {
 		log.Printf("template error: %v", err)
 	}
@@ -120,6 +154,8 @@ func main() {
 	defer db.Close()
 
 	http.HandleFunc("/", indexHandler)
+	http.HandleFunc("/testimonials", testimonialsHandler)
+	http.HandleFunc("/videos", videosHandler)
 	http.HandleFunc("/time", timeHandler)
 	http.HandleFunc("POST /greet", greetHandler)
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
