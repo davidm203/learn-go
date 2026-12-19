@@ -1,3 +1,7 @@
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: system-ui, sans-serif;
   max-width: 40rem;
@@ -6,6 +10,26 @@ body {
   line-height: 1.5;
   color: #222;
   background: #fafafa;
+}
+
+nav {
+  position: sticky;
+  top: 0;
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  background: #fafafa;
+  border-bottom: 1px solid #ddd;
+}
+
+nav a {
+  color: #00758f;
+  text-decoration: none;
+}
+
+section {
+  min-height: 60vh;
+  scroll-margin-top: 3.5rem;
 }
 
 h1 {
