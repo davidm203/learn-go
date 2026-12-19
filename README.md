@@ -12,7 +12,8 @@ in one sitting.
 | 4 | First htmx swap |
 | 5 | Forms with htmx |
 | 6 | Saving data in SQLite |
-| **6+** | **One scrolling page with a menu** ← you are here |
+| 6+ | One scrolling page with a menu |
+| **6++** | **More pages, a shared layout and a "More" menu** ← you are here |
 | 7 | Polish and deploy |
 
 ## Running it
@@ -29,12 +30,46 @@ Then open <http://localhost:8080> in your browser. Press `Ctrl+C` in the
 terminal to stop the server.
 
 Run it from the top folder of the project (the one with `main.go` in it),
-because the program looks for `templates/index.html` relative to where you
+because the program looks for the `templates/` folder relative to where you
 start it.
 
 The server only accepts connections from your own computer
 (`localhost:8080`), so Windows won't ask about the firewall each time you
 run it.
+
+## Extra: more pages, a shared layout and a "More" menu
+
+**What's new:** two new pages, <http://localhost:8080/testimonials> and
+<http://localhost:8080/videos>, reached from a "More" menu at the right of
+the top bar. Every page shares the same header and menu, written once.
+
+- `templates/layout.html` (new) holds the parts every page has: `<head>`
+  and the `<nav>`. Where the page's own part goes, it says
+  `{{template "content" .}}`.
+- `templates/index.html`, `testimonials.html`, `videos.html` each fill in
+  that hole with `{{define "content"}} ... {{end}}`.
+- `main.go` (changed): `parsePage` loads the layout plus one page file, so
+  each page has its own template. `render` runs the `"layout"` template.
+  `testimonialsHandler` and `videosHandler` are the new routes. The
+  testimonials are a plain Go slice for now; later they can come from the
+  database.
+- The menu links are now `/#about` instead of `#about`, so they also work
+  from the other pages: they go back to the home page, at that section.
+- The "More" dropdown is plain HTML: `<details>` opens and closes when you
+  click its `<summary>`, no JavaScript needed. `static/style.css` places the
+  list under it.
+
+### Try this
+
+1. Add a fourth testimonial to the `testimonials` slice in `main.go` and
+   restart. It shows up on the page without touching the template.
+2. Change the menu text in `templates/layout.html` and reload any page.
+   All pages change, because they share that one file.
+3. Add an "FAQ" page: a `templates/faq.html` with `{{define "content"}}`,
+   a `faqTmpl = parsePage("faq.html")`, a handler, a route, and a link in
+   the "More" list.
+4. Add the `open` attribute, `<details class="dropdown" open>`, and reload.
+   The dropdown now starts open.
 
 ## Extra: one scrolling page with a menu
 

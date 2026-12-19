@@ -1,0 +1,12 @@
+{{define "content"}}
+<section>
+  <h1>{{.Title}}</h1>
+  <p>What people say about this site.</p>
+  {{range .Testimonials}}
+  <blockquote>
+    <p>"{{.Quote}}"</p>
+    <footer>{{.Name}}</footer>
+  </blockquote>
+  {{end}}
+</section>
+{{end}}
