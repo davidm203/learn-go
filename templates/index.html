@@ -21,7 +21,7 @@
     <form hx-post="/greet" hx-target="#greeting">
       <label for="name">Your name</label>
       <fieldset role="group">
-        <input id="name" name="name" type="text" autocomplete="off">
+        <input id="name" name="name" type="text" maxlength="50" autocomplete="off">
         <button type="submit">Send</button>
       </fieldset>
     </form>
