@@ -14,8 +14,8 @@ in one sitting.
 | 6 | Saving data in SQLite |
 | 6+ | One scrolling page with a menu |
 | 6++ | More pages, a shared layout and a "More" menu |
-| **6+++** | **Styling with Pico.css** ← you are here |
-| 7 | Polish and deploy |
+| 6+++ | Styling with Pico.css |
+| **7** | **Putting the site online with Fly.io** ← you are here |
 
 ## Running it
 
@@ -37,6 +37,70 @@ start it.
 The server only accepts connections from your own computer
 (`localhost:8080`), so Windows won't ask about the firewall each time you
 run it.
+
+## Step 7: putting the site online with Fly.io
+
+**What's new:** the site can now run on [Fly.io](https://fly.io), so anyone
+can visit it at `https://<your-app>.fly.dev`. On your computer it still runs
+exactly as before with `go run .`.
+
+- `main.go` (changed) reads two settings from *environment variables*, with
+  the old values as defaults: `ADDR` (where to listen, `localhost:8080`) and
+  `DB_PATH` (the database file, now `ssdata.db`). On Fly they are set in
+  `fly.toml`.
+- `main.go` also uses an `http.Server` with timeouts, so a slow or stuck
+  visitor can't hold the server forever, and `greetHandler` refuses forms
+  over 1 KB (`http.MaxBytesReader`) and names over 50 letters. The name box
+  in `templates/index.html` has `maxlength="50"` too.
+- `Dockerfile` (new) is the recipe Fly uses to build your site into a small
+  Linux "image": compile the program, then copy it with `templates/` and
+  `static/`.
+- `fly.toml` (new) is Fly's settings file: the app name, the region, the two
+  environment variables, and a *volume* (a disk that survives restarts and
+  deploys) at `/data`, where `ssdata.db` lives.
+- The database file was renamed from `learn-go.db` to `ssdata.db`. To keep
+  your saved names, rename your old file to `ssdata.db`. Otherwise a new
+  empty one is created.
+
+### Putting it online (first time)
+
+Fly asks for a credit card. A site this small, with one machine that stops
+when nobody visits, costs very little; check <https://fly.io/pricing>.
+
+1. Sign up at <https://fly.io/app/sign-up>.
+2. Install the `fly` tool. Open PowerShell and run:
+   `pwsh -Command "iwr https://fly.io/install.ps1 -useb | iex"`
+   (if it says `pwsh` is not found, use `powershell` instead of `pwsh`).
+   Close PowerShell and open it again.
+3. `cd` into the project folder, then log in: `fly auth login`
+4. Create the app: `fly apps create learn-go-davidm203`
+   (if the name is taken, pick another and change `app =` in `fly.toml`).
+5. Create the disk: `fly volumes create data --size 1 --region iad`
+   and answer `y` to the warning.
+6. Deploy: `fly deploy --ha=false`
+7. Open it: `fly open`
+
+`iad` is Virginia, USA. To be closer to your visitors, pick another region
+from `fly platform regions` and use it in both `fly.toml`
+(`primary_region`) and step 5.
+
+### Updating the site later
+
+After a change is merged: `git checkout main`, `git pull`, then `fly deploy`.
+
+### Try this
+
+1. Run `fly logs` and visit your site. You'll see the same
+   `Listening on ...` line you see locally.
+2. Run `fly status`. After a few idle minutes the machine shows as
+   `stopped`; visit the site and it starts again in a second or two.
+3. Run the site locally on another port: in PowerShell,
+   `$env:ADDR="localhost:9000"; go run .` and open
+   <http://localhost:9000>. (Run `Remove-Item Env:ADDR` to go back.)
+4. Paste a 60-letter name into the form with your browser's developer tools
+   (remove `maxlength` from the input first) and see the server refuse it.
+5. Look inside the volume: `fly ssh console`, then `ls -l /data`, then
+   `exit`.
 
 ## Extra: styling with Pico.css
 
@@ -138,7 +202,7 @@ section. This is all HTML and CSS; `main.go` didn't change.
 ## Step 6: saving data in SQLite
 
 **What's new:** the names people send are saved in a small database file,
-`learn-go.db`, so they are still there after you restart the server. The
+`ssdata.db`, so they are still there after you restart the server. The
 page lists everyone who said hello, newest first.
 
 - `main.go` (changed) opens the database when the program starts, creates a
@@ -169,7 +233,7 @@ in pure Go, so it works on Windows without installing a C compiler.
 ### Try this
 
 1. Send a few names, stop the server (`Ctrl+C`), run `go run .` again and
-   reload. The names are still there. Delete `learn-go.db` and restart to
+   reload. The names are still there. Delete `ssdata.db` and restart to
    start over with an empty list.
 2. Change `ORDER BY id DESC` to `ORDER BY name` in `loadNames` to sort the
    list alphabetically.

@@ -6,8 +6,10 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	_ "modernc.org/sqlite"
 )
@@ -46,11 +48,21 @@ func render(w http.ResponseWriter, tmpl *template.Template, data page) {
 	}
 }
 
+const maxNameLength = 50
+
+func getenv(key, fallback string) string {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback
+	}
+	return value
+}
+
 var db *sql.DB
 
 func openDB() {
 	var err error
-	db, err = sql.Open("sqlite", "learn-go.db")
+	db, err = sql.Open("sqlite", getenv("DB_PATH", "ssdata.db"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -123,13 +135,24 @@ func timeHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func greetHandler(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 1024)
+	err := r.ParseForm()
+	if err != nil {
+		fmt.Fprint(w, `<p class="error">That was too much text.</p>`)
+		return
+	}
+
 	name := strings.TrimSpace(r.FormValue("name"))
 	if name == "" {
 		fmt.Fprint(w, `<p class="error">Please type your name first.</p>`)
 		return
 	}
+	if utf8.RuneCountInString(name) > maxNameLength {
+		fmt.Fprintf(w, `<p class="error">Please keep your name to %d letters or fewer.</p>`, maxNameLength)
+		return
+	}
 
-	err := saveName(name)
+	err = saveName(name)
 	if err != nil {
 		log.Printf("database error: %v", err)
 		fmt.Fprint(w, `<p class="error">Sorry, I could not save your name.</p>`)
@@ -160,7 +183,14 @@ func main() {
 	http.HandleFunc("POST /greet", greetHandler)
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
 
-	addr := "localhost:8080"
-	log.Printf("Listening on http://%s", addr)
-	log.Fatal(http.ListenAndServe(addr, nil))
+	server := &http.Server{
+		Addr:              getenv("ADDR", "localhost:8080"),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	log.Printf("Listening on http://%s", server.Addr)
+	log.Fatal(server.ListenAndServe())
 }
