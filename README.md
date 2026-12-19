@@ -11,7 +11,8 @@ in one sitting.
 | 3 | Static files, and loading htmx |
 | 4 | First htmx swap |
 | 5 | Forms with htmx |
-| **6** | **Saving data in SQLite** ← you are here |
+| 6 | Saving data in SQLite |
+| **6+** | **One scrolling page with a menu** ← you are here |
 | 7 | Polish and deploy |
 
 ## Running it
@@ -34,6 +35,32 @@ start it.
 The server only accepts connections from your own computer
 (`localhost:8080`), so Windows won't ask about the firewall each time you
 run it.
+
+## Extra: one scrolling page with a menu
+
+**What's new:** the page is split into sections, with a menu at the top that
+stays in view while you scroll. Clicking a menu link glides down to that
+section. This is all HTML and CSS; `main.go` didn't change.
+
+- `templates/index.html` (changed) wraps each part of the page in a
+  `<section>` with an `id`, and the new `<nav>` links to them with `#`, like
+  `href="#guests"`. The time section is `id="clock"` because `id="time"` is
+  already the box htmx swaps into, and an `id` must be unique on the page.
+- `static/style.css` (changed): `scroll-behavior: smooth` makes the jump
+  glide, `position: sticky` keeps the menu at the top, and
+  `scroll-margin-top` stops the menu from covering a section's heading.
+
+### Try this
+
+1. Click a menu link and look at the address bar: it ends in `#guests`.
+   Copy that address into a new tab and it opens at that section.
+2. Use the browser's Back button after clicking a few links. It goes back
+   through the sections you visited.
+3. Remove `scroll-behavior: smooth` and reload. Links now jump instantly.
+4. Remove `scroll-margin-top` and click "Guests". The menu now covers the
+   heading.
+5. Add your own section: a `<section id="contact">` with some text, and a
+   `<a href="#contact">Contact</a>` in the `<nav>`.
 
 ## Step 6: saving data in SQLite
 
