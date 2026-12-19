@@ -8,7 +8,9 @@
 
   <section id="clock">
     <h2>What time is it?</h2>
-    <button hx-get="/time" hx-target="#time">Ask the server for the time</button>
+    <button hx-get="/time" hx-target="#time"
+      hx-on::before-request="this.setAttribute('aria-busy', 'true')"
+      hx-on::after-request="this.removeAttribute('aria-busy')">Ask the server for the time</button>
     <div id="time">
       <p>Click the button. Only this box will change, not the whole page.</p>
     </div>
@@ -18,8 +20,10 @@
     <h2>Say hello</h2>
     <form hx-post="/greet" hx-target="#greeting">
       <label for="name">Your name</label>
-      <input id="name" name="name" type="text" autocomplete="off">
-      <button type="submit">Send</button>
+      <fieldset role="group">
+        <input id="name" name="name" type="text" autocomplete="off">
+        <button type="submit">Send</button>
+      </fieldset>
     </form>
     <div id="greeting">
       <p>Type your name and press Send.</p>

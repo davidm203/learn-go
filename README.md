@@ -13,7 +13,8 @@ in one sitting.
 | 5 | Forms with htmx |
 | 6 | Saving data in SQLite |
 | 6+ | One scrolling page with a menu |
-| **6++** | **More pages, a shared layout and a "More" menu** ← you are here |
+| 6++ | More pages, a shared layout and a "More" menu |
+| **6+++** | **Styling with Pico.css** ← you are here |
 | 7 | Polish and deploy |
 
 ## Running it
@@ -36,6 +37,43 @@ start it.
 The server only accepts connections from your own computer
 (`localhost:8080`), so Windows won't ask about the firewall each time you
 run it.
+
+## Extra: styling with Pico.css
+
+**What's new:** the site uses [Pico.css](https://picocss.com), a small CSS
+file that styles plain HTML. Headings, the menu, buttons and the form look
+polished, and the site turns dark when your computer is in dark mode.
+
+- `static/pico.min.css` (new) is Pico 2.1.1, downloaded once and kept in the
+  repo, like htmx.
+- `templates/layout.html` (changed) loads Pico before our own `style.css`,
+  so our rules win. The menu follows Pico's pattern: a `<nav>` with two
+  `<ul>` lists (site name on the left, links on the right), and the page
+  sits in `<main class="container">` to keep it centered.
+- `templates/testimonials.html` (changed): each testimonial is an
+  `<article>`, which Pico draws as a card.
+- `templates/index.html` (changed): the name box and Send button sit in a
+  `<fieldset role="group">`, so they join into one bar. The time button gets
+  `aria-busy="true"` while its request runs, which makes Pico show a spinner.
+- `static/style.css` (changed) shrank to what Pico doesn't do: smooth
+  scrolling, the sticky menu and the dashed boxes. Its colors now come from
+  Pico's variables, like `var(--pico-primary)`, so they also work in dark
+  mode.
+
+### Try this
+
+1. Switch your computer between light and dark mode and reload. Or force one
+   with `<html lang="en" data-theme="dark">` in `layout.html`.
+2. Pico comes in other colors. Add this to `static/style.css`:
+   `:root { --pico-primary: #00758f; }` and reload. Links and the menu
+   change color. (Buttons use `--pico-primary-background`.)
+3. See the spinner: add `time.Sleep(2 * time.Second)` at the top of
+   `timeHandler`, restart, and click the time button.
+4. Give the Send button the same spinner by copying the two `hx-on`
+   attributes from the time button onto the `<form>`, changing `this` to
+   `this.querySelector('button')`.
+5. Remove the Pico `<link>` line from `layout.html` and reload to see how
+   much it was doing.
 
 ## Extra: more pages, a shared layout and a "More" menu
 
