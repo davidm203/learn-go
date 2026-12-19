@@ -2,112 +2,26 @@ html {
   scroll-behavior: smooth;
 }
 
-body {
-  font-family: system-ui, sans-serif;
-  max-width: 40rem;
-  margin: 2rem auto;
-  padding: 0 1rem;
-  line-height: 1.5;
-  color: #222;
-  background: #fafafa;
-}
-
-nav {
+body > header {
   position: sticky;
   top: 0;
-  display: flex;
-  gap: 1rem;
-  padding: 0.75rem 0;
-  background: #fafafa;
-  border-bottom: 1px solid #ddd;
-}
-
-nav a {
-  color: #00758f;
-  text-decoration: none;
+  z-index: 1;
+  background: var(--pico-background-color);
+  border-bottom: 1px solid var(--pico-muted-border-color);
 }
 
 section {
   min-height: 60vh;
-  scroll-margin-top: 3.5rem;
-}
-
-h1 {
-  color: #00758f;
-}
-
-code {
-  background: #eee;
-  padding: 0.1rem 0.3rem;
-  border-radius: 3px;
-}
-
-button {
-  font: inherit;
-  padding: 0.4rem 0.9rem;
-  border: none;
-  border-radius: 4px;
-  background: #00758f;
-  color: white;
-  cursor: pointer;
+  scroll-margin-top: 5rem;
 }
 
 #time,
 #greeting {
-  margin-top: 1rem;
   padding: 0.5rem 1rem;
-  border: 1px dashed #00758f;
-  border-radius: 4px;
-}
-
-input {
-  font: inherit;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid #bbb;
-  border-radius: 4px;
+  border: 1px dashed var(--pico-primary);
+  border-radius: var(--pico-border-radius);
 }
 
 .error {
-  color: #b00020;
-}
-
-.dropdown {
-  position: relative;
-  margin-left: auto;
-}
-
-.dropdown summary {
-  color: #00758f;
-  cursor: pointer;
-}
-
-.dropdown ul {
-  position: absolute;
-  right: 0;
-  margin: 0.5rem 0 0;
-  padding: 0.5rem 1rem;
-  list-style: none;
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  white-space: nowrap;
-}
-
-.dropdown li {
-  padding: 0.25rem 0;
-}
-
-blockquote {
-  margin: 1rem 0;
-  padding: 0.5rem 1rem;
-  border-left: 4px solid #00758f;
-  background: white;
-}
-
-blockquote footer {
-  color: #666;
-}
-
-blockquote footer::before {
-  content: "— ";
+  color: var(--pico-del-color);
 }

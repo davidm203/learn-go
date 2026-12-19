@@ -3,10 +3,10 @@
   <h1>{{.Title}}</h1>
   <p>What people say about this site.</p>
   {{range .Testimonials}}
-  <blockquote>
+  <article>
     <p>"{{.Quote}}"</p>
     <footer>{{.Name}}</footer>
-  </blockquote>
+  </article>
   {{end}}
 </section>
 {{end}}
